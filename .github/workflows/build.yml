@@ -1,0 +1,92 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android platform 36
+        run: sdkmanager --install "platforms;android-36" > /dev/null || echo "::warning::sdkmanager could not install platform 36"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare signing key
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/bf990.p12"
+            echo "SIGNING_KEYSTORE=$RUNNER_TEMP/bf990.p12" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Secret SIGNING_KEYSTORE_B64 is missing: test build only, no release is published."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build
+        working-directory: android
+        env:
+          SIGNING_KEY_ALIAS: bf990
+          SIGNING_STORE_PASSWORD: bf990-android
+          SIGNING_KEY_PASSWORD: bf990-android
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain assembleDebug 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      # Copies the APK and the build log to the "build-output" branch, so they can be fetched with git.
+      - name: Publish build output branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+          SIGNED: ${{ steps.key.outputs.signed }}
+        run: |
+          OUT="$RUNNER_TEMP/out"
+          mkdir -p "$OUT"
+          cp "$RUNNER_TEMP/build.log" "$OUT/build.log" 2>/dev/null || echo "no build log" > "$OUT/build.log"
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          if [ -f "$APK" ]; then cp "$APK" "$OUT/BF990.apk"; fi
+          printf 'run %s\ncommit %s\nsigned %s\nstatus %s\n' "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" "$SIGNED" "$JOB_STATUS" > "$OUT/BUILD_INFO.txt"
+          cd "$OUT"
+          git init -q -b build-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Build $GITHUB_RUN_NUMBER ($JOB_STATUS)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" build-output
+
+      - name: Publish release
+        if: success() && steps.key.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NAME="BF990-${GITHUB_RUN_NUMBER}.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$NAME"
+          gh release create "build-${GITHUB_RUN_NUMBER}" "$NAME" \
+            --target "$GITHUB_SHA" \
+            --title "BF990 build ${GITHUB_RUN_NUMBER}" \
+            --notes "APK à installer sur le téléphone. Une nouvelle version s'installe par-dessus l'ancienne sans perdre les données." \
+            --latest
