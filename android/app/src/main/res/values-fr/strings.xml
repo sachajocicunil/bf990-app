@@ -189,4 +189,13 @@
     <string name="log_empty">"Le journal est vide."</string>
     <string name="reg_pairing">"Appairage avec la balance. Si Android le demande, saisis le code PIN affiché sur la balance."</string>
     <string name="body_missing">"Composition corporelle non mesurée cette fois. Pèse-toi pieds nus, en tenant la poignée à deux mains jusqu'à la fin de l'analyse."</string>
+    <string name="fat_mass_kg">"Masse grasse (kg)"</string>
+    <string name="lean_mass_kg">"Masse maigre (kg)"</string>
+    <string name="details_title">"En kilos"</string>
+    <string name="details_fat">"Masse grasse"</string>
+    <string name="details_lean">"Masse maigre"</string>
+    <string name="details_muscle">"Muscles"</string>
+    <string name="details_water">"Eau"</string>
+    <string name="details_bmr">"Métabolisme de base"</string>
+    <string name="details_note">"Masse maigre = poids − masse grasse. Le métabolisme de base est une estimation de la balance."</string>
 </resources>

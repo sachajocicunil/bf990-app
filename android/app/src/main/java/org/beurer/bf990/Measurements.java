@@ -26,6 +26,14 @@ final class Measurements {
             return new Reading(t,b[10]&255,u16(b,1)*0.005,u16(b,11)*0.1,b);
         } catch (DateTimeException e) { throw new IllegalArgumentException("Weight packet contains an invalid timestamp",e); }
     }
+    /** Basal metabolism in kcal, or null when absent or implausible. Values from 4000 up are read as kJ. */
+    static Integer bmrKcal(Reading r) {
+        if (r.bodyRaw==null || r.bodyRaw.length<6 || r.fat==null) return null;
+        int raw=u16(r.bodyRaw,4);
+        if (raw==0) return null;
+        int kcal=raw>=4000 ? (int)Math.round(raw/4.184) : raw;
+        return kcal>=800 && kcal<=5000 ? kcal : null;
+    }
     static void body(Reading r,byte[] b) {
         if (b.length!=14 || u16(b,0)!=0x0398) throw new IllegalArgumentException("Unsupported body composition packet: expected 14 bytes and flags 0x0398");
         r.bodyRaw=b.clone(); boolean empty=true; for(int i=2;i<b.length;i++) if(b[i]!=0) empty=false;

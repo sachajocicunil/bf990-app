@@ -66,6 +66,17 @@ final class HistoryStore extends SQLiteOpenHelper {
         append(db,points,"SELECT day, "+m+" FROM daily WHERE user=? AND "+m+" IS NOT NULL",user);
         points.sort((a,b)->a.date.compareTo(b.date));return points;
     }
+    /** Fat mass (fat=true) or lean mass in kg. Older periods use average weight x average fat %. */
+    List<Point> derived(int user,boolean fat,int range){
+        SQLiteDatabase db=getWritableDatabase();db.beginTransaction();try{compact(db,LocalDate.now());db.setTransactionSuccessful();}finally{db.endTransaction();}
+        String agg=fat?"(weight_sum/weight_n)*(fat_sum/fat_n)/100":"(weight_sum/weight_n)*(1-(fat_sum/fat_n)/100)";
+        String day=fat?"weight*fat/100":"weight*(1-fat/100)";
+        List<Point> points=new ArrayList<>();
+        if(range==2)append(db,points,"SELECT bucket, "+agg+" FROM monthly WHERE user=? AND fat_n>0 AND weight_n>0",user);
+        if(range>=1)append(db,points,"SELECT bucket, "+agg+" FROM weekly WHERE user=? AND fat_n>0 AND weight_n>0",user);
+        append(db,points,"SELECT day, "+day+" FROM daily WHERE user=? AND fat IS NOT NULL",user);
+        points.sort((a,b)->a.date.compareTo(b.date));return points;
+    }
     private static void append(SQLiteDatabase db,List<Point> into,String sql,int user){try(Cursor c=db.rawQuery(sql,new String[]{String.valueOf(user)})){while(c.moveToNext())into.add(new Point(c.getString(0),c.getDouble(1)));}}
 
     // ---- Backup and restore. raw_archive holds one raw reading per user and day and is the source of truth;

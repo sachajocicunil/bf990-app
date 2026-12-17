@@ -189,4 +189,13 @@
     <string name="log_empty">"The log is empty."</string>
     <string name="reg_pairing">"Pairing with the scale. If Android asks, enter the PIN shown on the scale."</string>
     <string name="body_missing">"Body composition was not measured this time. Weigh yourself barefoot, holding the handle with both hands until the scale has finished."</string>
+    <string name="fat_mass_kg">"Fat mass (kg)"</string>
+    <string name="lean_mass_kg">"Lean mass (kg)"</string>
+    <string name="details_title">"In kilograms"</string>
+    <string name="details_fat">"Fat mass"</string>
+    <string name="details_lean">"Lean mass"</string>
+    <string name="details_muscle">"Muscle"</string>
+    <string name="details_water">"Body water"</string>
+    <string name="details_bmr">"Basal metabolism"</string>
+    <string name="details_note">"Lean mass = weight − fat mass. Basal metabolism is an estimate from the scale."</string>
 </resources>
