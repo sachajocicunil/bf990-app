@@ -17,19 +17,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install Android platform 36
-        run: sdkmanager --install "platforms;android-36" > /dev/null || echo "::warning::sdkmanager could not install platform 36"
-
-      - uses: gradle/actions/setup-gradle@v4
+      # The GitHub Ubuntu image already contains the Android SDK (ANDROID_HOME).
+      - name: Android SDK licenses and platform 36
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-36" > /dev/null || echo "::warning::sdkmanager could not install platform 36"
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" || true
 
       - name: Prepare signing key
         id: key
