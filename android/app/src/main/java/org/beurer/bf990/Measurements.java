@@ -29,6 +29,6 @@ final class Measurements {
     static void body(Reading r,byte[] b) {
         if (b.length!=14 || u16(b,0)!=0x0398) throw new IllegalArgumentException("Unsupported body composition packet: expected 14 bytes and flags 0x0398");
         r.bodyRaw=b.clone(); boolean empty=true; for(int i=2;i<b.length;i++) if(b[i]!=0) empty=false;
-        if (!empty) { r.fat=u16(b,2)*0.1; r.muscle=u16(b,6)*0.1; if(r.weight>0) r.water=u16(b,10)*0.005/r.weight*100; }
+        if (!empty && u16(b,2)>0) { r.fat=u16(b,2)*0.1; r.muscle=u16(b,6)*0.1; if(r.weight>0) r.water=u16(b,10)*0.005/r.weight*100; }
     }
 }

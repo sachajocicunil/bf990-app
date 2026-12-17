@@ -188,4 +188,5 @@
     <string name="log_clear">"Clear the log"</string>
     <string name="log_empty">"The log is empty."</string>
     <string name="reg_pairing">"Pairing with the scale. If Android asks, enter the PIN shown on the scale."</string>
+    <string name="body_missing">"Body composition was not measured this time. Weigh yourself barefoot, holding the handle with both hands until the scale has finished."</string>
 </resources>

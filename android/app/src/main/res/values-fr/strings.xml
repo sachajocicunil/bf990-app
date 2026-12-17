@@ -188,4 +188,5 @@
     <string name="log_clear">"Effacer le journal"</string>
     <string name="log_empty">"Le journal est vide."</string>
     <string name="reg_pairing">"Appairage avec la balance. Si Android le demande, saisis le code PIN affiché sur la balance."</string>
+    <string name="body_missing">"Composition corporelle non mesurée cette fois. Pèse-toi pieds nus, en tenant la poignée à deux mains jusqu'à la fin de l'analyse."</string>
 </resources>
